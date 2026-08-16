@@ -53,7 +53,7 @@ func (r *UserRepository) List(ctx context.Context) ([]model.User, error) {
 		FROM users
 		ORDER BY id DESC
 	`
-	rows, err := r.db.QueryContext(context.Background(), query)
+	rows, err := r.db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, err
 	}
