@@ -15,6 +15,26 @@ func NewStatsRepository(db *sql.DB) *StatsRepository {
 	return &StatsRepository{db: db}
 }
 
+func (r *StatsRepository) PriorityCount(ctx context.Context, userID int64, priority string) (int64, error) {
+	where := "priority = ?"
+	args := []any{priority}
+	if userID > 0 {
+		where += " AND user_id = ?"
+		args = append(args, userID)
+	}
+
+	query := `
+		SELECT COUNT(*)
+		FROM todos
+		WHERE ` + where
+
+	var count int64
+	if err := r.db.QueryRowContext(ctx, query, args...).Scan(&count); err != nil {
+		return 0, err
+	}
+	return count, nil
+}
+
 func (r *StatsRepository) Stats(ctx context.Context, userID int64) (model.Stats, error) {
 	stats := model.Stats{
 		ByPriority: map[string]int64{

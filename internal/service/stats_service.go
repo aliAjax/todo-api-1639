@@ -26,5 +26,5 @@ func (s *StatsService) Stats(ctx context.Context, userID int64) (model.Stats, er
 			return model.Stats{}, ErrUserNotFound
 		}
 	}
-	return s.stats.Stats(ctx, userID)
+	return s.loadStatsConcurrently(ctx, userID)
 }
