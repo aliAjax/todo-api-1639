@@ -83,7 +83,7 @@ func (r *TaskRepository) List(ctx context.Context, filter model.TaskFilter) ([]m
 	}
 	query += " ORDER BY id DESC"
 
-	rows, err := r.db.QueryContext(ctx, query, args...)
+	rows, err := r.db.QueryContext(context.Background(), query, args...)
 	if err != nil {
 		return nil, err
 	}

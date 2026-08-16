@@ -38,7 +38,7 @@ func (r *StatsRepository) Stats(ctx context.Context, userID int64) (model.Stats,
 			COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0)
 		FROM todos
 		WHERE ` + where
-	if err := r.db.QueryRowContext(ctx, countQuery, args...).Scan(
+	if err := r.db.QueryRowContext(context.Background(), countQuery, args...).Scan(
 		&stats.Total,
 		&stats.Pending,
 		&stats.Completed,
@@ -52,7 +52,7 @@ func (r *StatsRepository) Stats(ctx context.Context, userID int64) (model.Stats,
 		WHERE ` + where + `
 		GROUP BY priority
 	`
-	rows, err := r.db.QueryContext(ctx, priorityQuery, args...)
+	rows, err := r.db.QueryContext(context.Background(), priorityQuery, args...)
 	if err != nil {
 		return model.Stats{}, err
 	}
