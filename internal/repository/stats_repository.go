@@ -57,14 +57,21 @@ func (r *StatsRepository) Stats(ctx context.Context, userID int64) (model.Stats,
 		if err != nil {
 			return model.Stats{}, err
 		}
-		defer rows.Close()
 
 		if rows.Next() {
 			var count int64
 			if err := rows.Scan(&count); err != nil {
+				_ = rows.Close()
 				return model.Stats{}, err
 			}
 			stats.ByPriority[priority] = count
+		}
+		if err := rows.Err(); err != nil {
+			_ = rows.Close()
+			return model.Stats{}, err
+		}
+		if err := rows.Close(); err != nil {
+			return model.Stats{}, err
 		}
 	}
 
