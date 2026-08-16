@@ -59,10 +59,7 @@ func (s *UserService) CreateUser(ctx context.Context, name, email string) (model
 
 func (s *UserService) GetUser(ctx context.Context, id int64) (model.User, error) {
 	user, err := s.users.GetByID(ctx, id)
-	if errors.Is(err, repository.ErrUserNotFound) {
-		return model.User{}, ErrUserNotFound
-	}
-	return user, err
+	return user, mapUserRepositoryError(err)
 }
 
 func (s *UserService) ListUsers(ctx context.Context) ([]model.User, error) {
@@ -71,4 +68,11 @@ func (s *UserService) ListUsers(ctx context.Context) ([]model.User, error) {
 
 func (s *UserService) Exists(ctx context.Context, id int64) (bool, error) {
 	return s.users.Exists(ctx, id)
+}
+
+func mapUserRepositoryError(err error) error {
+	if errors.Is(err, repository.ErrUserNotFound) {
+		return ErrUserNotFound
+	}
+	return err
 }

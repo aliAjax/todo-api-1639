@@ -75,10 +75,7 @@ func (s *TaskService) CreateTask(ctx context.Context, input CreateTaskInput) (mo
 
 func (s *TaskService) GetTask(ctx context.Context, id int64) (model.Task, error) {
 	task, err := s.tasks.GetByID(ctx, id)
-	if errors.Is(err, repository.ErrTaskNotFound) {
-		return model.Task{}, ErrTaskNotFound
-	}
-	return task, err
+	return task, mapTaskRepositoryError(err)
 }
 
 func (s *TaskService) ListTasks(ctx context.Context, filter model.TaskFilter) ([]model.Task, error) {
@@ -163,6 +160,10 @@ func (s *TaskService) CompleteTask(ctx context.Context, id int64) (model.Task, e
 
 func (s *TaskService) DeleteTask(ctx context.Context, id int64) error {
 	err := s.tasks.Delete(ctx, id)
+	return mapTaskRepositoryError(err)
+}
+
+func mapTaskRepositoryError(err error) error {
 	if errors.Is(err, repository.ErrTaskNotFound) {
 		return ErrTaskNotFound
 	}
