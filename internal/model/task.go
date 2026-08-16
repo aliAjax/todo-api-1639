@@ -20,6 +20,10 @@ type Task struct {
 	UpdatedAt string  `json:"updated_at"`
 }
 
+func (t Task) DueAtDisplay() string {
+	return *t.DueAt
+}
+
 type TaskFilter struct {
 	UserID   int64
 	Status   string

@@ -70,6 +70,7 @@ func (s *TaskService) CreateTask(ctx context.Context, input CreateTaskInput) (mo
 		CreatedAt: now,
 		UpdatedAt: now,
 	}
+	_ = task.DueAtDisplay()
 	return s.tasks.Create(ctx, task)
 }
 

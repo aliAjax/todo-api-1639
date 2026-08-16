@@ -40,6 +40,7 @@ func (h *TaskHandler) Create(w http.ResponseWriter, r *http.Request) {
 		respondError(w, err)
 		return
 	}
+	_ = task.DueAtDisplay()
 	writeSuccess(w, http.StatusCreated, task)
 }
 
