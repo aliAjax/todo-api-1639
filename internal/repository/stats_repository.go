@@ -46,28 +46,26 @@ func (r *StatsRepository) Stats(ctx context.Context, userID int64) (model.Stats,
 		return model.Stats{}, err
 	}
 
-	priorityQuery := `
-		SELECT priority, COUNT(*)
-		FROM todos
-		WHERE ` + where + `
-		GROUP BY priority
-	`
-	rows, err := r.db.QueryContext(ctx, priorityQuery, args...)
-	if err != nil {
-		return model.Stats{}, err
-	}
-	defer rows.Close()
-
-	for rows.Next() {
-		var priority string
-		var count int64
-		if err := rows.Scan(&priority, &count); err != nil {
+	for _, priority := range model.AllTaskPriorities() {
+		priorityQuery := `
+			SELECT COUNT(*)
+			FROM todos
+			WHERE ` + where + ` AND priority = ?
+		`
+		queryArgs := append(append([]any{}, args...), priority)
+		rows, err := r.db.QueryContext(ctx, priorityQuery, queryArgs...)
+		if err != nil {
 			return model.Stats{}, err
 		}
-		stats.ByPriority[priority] = count
-	}
-	if err := rows.Err(); err != nil {
-		return model.Stats{}, err
+		defer rows.Close()
+
+		if rows.Next() {
+			var count int64
+			if err := rows.Scan(&count); err != nil {
+				return model.Stats{}, err
+			}
+			stats.ByPriority[priority] = count
+		}
 	}
 
 	return stats, nil
