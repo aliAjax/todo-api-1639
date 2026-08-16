@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 
 	"todo-api/internal/model"
 )
@@ -42,7 +43,7 @@ func (r *UserRepository) GetByID(ctx context.Context, id int64) (model.User, err
 	`
 	user, err := scanUser(r.db.QueryRowContext(ctx, query, id))
 	if errors.Is(err, sql.ErrNoRows) {
-		return model.User{}, ErrUserNotFound
+		return model.User{}, fmt.Errorf("query user %d: %v", id, err)
 	}
 	return user, err
 }

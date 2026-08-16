@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"strings"
 
 	"todo-api/internal/model"
@@ -56,7 +57,7 @@ func (r *TaskRepository) GetByID(ctx context.Context, id int64) (model.Task, err
 	`
 	task, err := scanTask(r.db.QueryRowContext(ctx, query, id))
 	if errors.Is(err, sql.ErrNoRows) {
-		return model.Task{}, ErrTaskNotFound
+		return model.Task{}, fmt.Errorf("query task %d: %v", id, err)
 	}
 	return task, err
 }
