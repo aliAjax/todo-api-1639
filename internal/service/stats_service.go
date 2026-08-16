@@ -26,5 +26,21 @@ func (s *StatsService) Stats(ctx context.Context, userID int64) (model.Stats, er
 			return model.Stats{}, ErrUserNotFound
 		}
 	}
-	return s.loadStatsConcurrently(ctx, userID)
+	stats, err := s.loadStatsConcurrently(ctx, userID)
+	if err != nil {
+		return model.Stats{}, err
+	}
+	ensurePriorityBuckets(&stats)
+	return stats, nil
+}
+
+func ensurePriorityBuckets(stats *model.Stats) {
+	if stats.ByPriority == nil {
+		stats.ByPriority = map[string]int64{}
+	}
+	for _, priority := range model.AllTaskPriorities() {
+		if _, ok := stats.ByPriority[priority]; !ok {
+			stats.ByPriority[priority] = 0
+		}
+	}
 }

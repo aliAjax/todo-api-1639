@@ -12,22 +12,31 @@ func (s *StatsService) loadStatsConcurrently(ctx context.Context, userID int64) 
 		ByPriority: map[string]int64{},
 	}
 
-	start := make(chan struct{})
 	var wg sync.WaitGroup
+	var mu sync.Mutex
+	errCh := make(chan error, len(model.AllTaskPriorities()))
 	for _, priority := range model.AllTaskPriorities() {
+		wg.Add(1)
 		go func(priority string) {
-			<-start
-			wg.Add(1)
 			defer wg.Done()
 
 			count, err := s.stats.PriorityCount(ctx, userID, priority)
-			if err == nil {
-				stats.ByPriority[priority] = count
+			if err != nil {
+				errCh <- err
+				return
 			}
+			mu.Lock()
+			stats.ByPriority[priority] = count
+			mu.Unlock()
 		}(priority)
 	}
 	wg.Wait()
-	close(start)
+	close(errCh)
+	for err := range errCh {
+		if err != nil {
+			return model.Stats{}, err
+		}
+	}
 
 	totals, err := s.stats.Stats(ctx, userID)
 	if err != nil {

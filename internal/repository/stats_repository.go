@@ -36,13 +36,7 @@ func (r *StatsRepository) PriorityCount(ctx context.Context, userID int64, prior
 }
 
 func (r *StatsRepository) Stats(ctx context.Context, userID int64) (model.Stats, error) {
-	stats := model.Stats{
-		ByPriority: map[string]int64{
-			model.TaskPriorityLow:    0,
-			model.TaskPriorityMedium: 0,
-			model.TaskPriorityHigh:   0,
-		},
-	}
+	stats := model.NewStats()
 
 	where := "1 = 1"
 	args := make([]any, 0, 1)
