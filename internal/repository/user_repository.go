@@ -43,9 +43,12 @@ func (r *UserRepository) GetByID(ctx context.Context, id int64) (model.User, err
 	`
 	user, err := scanUser(r.db.QueryRowContext(ctx, query, id))
 	if errors.Is(err, sql.ErrNoRows) {
-		return model.User{}, fmt.Errorf("query user %d: %v", id, err)
+		return model.User{}, ErrUserNotFound
 	}
-	return user, err
+	if err != nil {
+		return model.User{}, fmt.Errorf("query user %d: %w", id, err)
+	}
+	return user, nil
 }
 
 func (r *UserRepository) List(ctx context.Context) ([]model.User, error) {

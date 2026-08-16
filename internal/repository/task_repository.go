@@ -57,9 +57,12 @@ func (r *TaskRepository) GetByID(ctx context.Context, id int64) (model.Task, err
 	`
 	task, err := scanTask(r.db.QueryRowContext(ctx, query, id))
 	if errors.Is(err, sql.ErrNoRows) {
-		return model.Task{}, fmt.Errorf("query task %d: %v", id, err)
+		return model.Task{}, ErrTaskNotFound
 	}
-	return task, err
+	if err != nil {
+		return model.Task{}, fmt.Errorf("query task %d: %w", id, err)
+	}
+	return task, nil
 }
 
 func (r *TaskRepository) List(ctx context.Context, filter model.TaskFilter) ([]model.Task, error) {
