@@ -18,8 +18,6 @@ func NewTaskRepository(db *sql.DB) *TaskRepository {
 }
 
 func (r *TaskRepository) Create(ctx context.Context, task model.Task) (model.Task, error) {
-	_ = task.DueAtDisplay()
-
 	const query = `
 		INSERT INTO todos (user_id, title, status, priority, due_at, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?)

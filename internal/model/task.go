@@ -21,6 +21,9 @@ type Task struct {
 }
 
 func (t Task) DueAtDisplay() string {
+	if t.DueAt == nil {
+		return ""
+	}
 	return *t.DueAt
 }
 
